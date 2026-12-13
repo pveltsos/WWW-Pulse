@@ -43,7 +43,7 @@ config/pulse.yml ──► bin/pulse.js build ──► public/
 - English or French, switched with the **FR / EN** button. The choice is remembered. Without a choice, the browser's language is used.
 - Filters by **topic**, **type** (news, posts, videos, research) and **language of the items** (EN, FR or both), plus a **search** box.
 - Every filter is kept in the address, so a filtered view can be shared or bookmarked. For example, `?lang=fr&topic=dpi&kind=paper` shows research on DPI with the page in French.
-- A small menu at the top (and in the footer) links to www.veltsos.com and philippe.veltsos.com. Change or add links under `site.links` in `config/pulse.yml`.
+- A small menu at the top (and in the footer) links to philippe.veltsos.com, in a new window. Change or add links under `site.links` in `config/pulse.yml`.
 - Light and dark mode follow the system setting. The colours and the Public Sans font match Philippe's CV site.
 
 ## Editing topics and sources

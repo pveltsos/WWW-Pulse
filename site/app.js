@@ -12,7 +12,7 @@
       langButton: 'FR', langButtonLabel: 'Afficher en français',
       taglineFallback: 'The latest on digital health, open source, digital public goods, AI and digital public infrastructure.',
       topicsLabel: 'Topics', kindsLabel: 'Type', langsLabel: 'Language of the items',
-      searchLabel: 'Search', searchPlaceholder: 'Search titles and summaries',
+      searchLabel: 'Search titles and summaries', searchPlaceholder: 'Search',
       feedTitle: 'Latest items', loading: 'Loading…', more: 'Show more',
       allTopics: 'All topics',
       kinds: { all: 'All', news: 'News', post: 'Posts', video: 'Videos', paper: 'Research' },
@@ -28,7 +28,7 @@
       followText: 'Each topic has its own Atom feed.',
       allFeed: 'All topics',
       aboutTitle: 'About',
-      aboutText: 'Pulse gathers what is new in digital health, open source, digital public goods (DPGs), artificial intelligence and digital public infrastructure (DPI), from the publishers\' own feeds, Google News, YouTube and OpenAlex. It is updated several times a day. Each item links to the original. Curated by <a href="https://philippe.veltsos.com">Philippe Veltsos</a>.',
+      aboutText: 'Pulse gathers what is new in digital health, open source, digital public goods (DPGs), artificial intelligence and digital public infrastructure (DPI), from the publishers\' own feeds, Google News, YouTube and OpenAlex. It is updated several times a day. Each item links to the original. Curated by <a href="https://philippe.veltsos.com" target="_blank" rel="noopener">Philippe Veltsos<span class="visually-hidden"> (opens in a new window)</span></a>.',
       sourcesTitle: 'Sources', sourcesShow: 'Show all sources',
       sourcesSummary: (ok, all) => `${ok} of ${all} sources answered at the last update.`,
       sourceFailed: 'not reachable', sourceOff: 'switched off',
@@ -37,6 +37,7 @@
       footCode: 'Source code',
       footData: 'Data from the publishers\' own feeds, Google News, YouTube and OpenAlex.',
       tagTitle: (t) => `Show only ${t}`,
+      newWindow: '(opens in a new window)',
       docTitle: 'Pulse: digital health, open source, DPGs, AI and DPI',
     },
     fr: {
@@ -45,7 +46,7 @@
       langButton: 'EN', langButtonLabel: 'Show in English',
       taglineFallback: 'L\'actualité de la santé numérique, du logiciel libre, des biens publics numériques, de l\'IA et des infrastructures publiques numériques.',
       topicsLabel: 'Thèmes', kindsLabel: 'Type', langsLabel: 'Langue des contenus',
-      searchLabel: 'Rechercher', searchPlaceholder: 'Rechercher dans les titres et résumés',
+      searchLabel: 'Rechercher dans les titres et résumés', searchPlaceholder: 'Rechercher',
       feedTitle: 'Derniers contenus', loading: 'Chargement…', more: 'Afficher plus',
       allTopics: 'Tous les thèmes',
       kinds: { all: 'Tout', news: 'Actualités', post: 'Billets', video: 'Vidéos', paper: 'Recherche' },
@@ -61,7 +62,7 @@
       followText: 'Chaque thème a son propre flux Atom.',
       allFeed: 'Tous les thèmes',
       aboutTitle: 'À propos',
-      aboutText: 'Pulse rassemble l\'actualité de la santé numérique, du logiciel libre, des biens publics numériques (BPN), de l\'intelligence artificielle et des infrastructures publiques numériques (IPN), à partir des flux des éditeurs, de Google Actualités, de YouTube et d\'OpenAlex. Il est mis à jour plusieurs fois par jour. Chaque contenu renvoie à l\'original. Sélection de <a href="https://philippe.veltsos.com">Philippe Veltsos</a>.',
+      aboutText: 'Pulse rassemble l\'actualité de la santé numérique, du logiciel libre, des biens publics numériques (BPN), de l\'intelligence artificielle et des infrastructures publiques numériques (IPN), à partir des flux des éditeurs, de Google Actualités, de YouTube et d\'OpenAlex. Il est mis à jour plusieurs fois par jour. Chaque contenu renvoie à l\'original. Sélection de <a href="https://philippe.veltsos.com" target="_blank" rel="noopener">Philippe Veltsos<span class="visually-hidden"> (s\'ouvre dans une nouvelle fenêtre)</span></a>.',
       sourcesTitle: 'Sources', sourcesShow: 'Afficher toutes les sources',
       sourcesSummary: (ok, all) => `${ok} sources sur ${all} ont répondu lors de la dernière mise à jour.`,
       sourceFailed: 'injoignable', sourceOff: 'désactivée',
@@ -70,6 +71,7 @@
       footCode: 'Code source',
       footData: 'Données issues des flux des éditeurs, de Google Actualités, de YouTube et d\'OpenAlex.',
       tagTitle: (t) => `Afficher seulement : ${t}`,
+      newWindow: '(s\'ouvre dans une nouvelle fenêtre)',
       docTitle: 'Pulse : santé numérique, logiciel libre, BPN, IA et IPN',
     },
   };
@@ -145,7 +147,9 @@
   const OUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
   function renderLinks() {
     const links = (data.site.links || []).filter((l) => safeUrl(l.url));
-    const html = links.map((l) => `<li><a href="${esc(safeUrl(l.url))}">${esc(l.label[ui])}${OUT}</a></li>`).join('');
+    const html = links.map((l) => l.new_window === false
+      ? `<li><a href="${esc(safeUrl(l.url))}">${esc(l.label[ui])}</a></li>`
+      : `<li><a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.label[ui])}${OUT}<span class="visually-hidden"> ${esc(T[ui].newWindow)}</span></a></li>`).join('');
     for (const id of ['links', 'foot-links']) {
       $(id).innerHTML = html;
       $(id).hidden = !links.length;

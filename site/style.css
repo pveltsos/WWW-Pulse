@@ -155,11 +155,15 @@ summary { cursor: pointer; color: var(--teal-ink); font-weight: 600; }
 .foot-links a { display: inline-flex; align-items: center; gap: .3rem; }
 @media (max-width: 760px) { .top-nav .in-page { display: none; } .links { border-left: 0; padding-left: 0; gap: 1rem; } }
 @media (max-width: 480px) { .top-nav { gap: .9rem; } .links a { font-size: .8125rem; } .links svg { display: none; } .brand span { font-size: 1.1rem; } }
-@media (max-width: 420px) { .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 /* Phones: the bar scrolls with the page, topics scroll sideways */
 @media (max-width: 720px) {
   .bar { position: static; }
   .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter) .2rem; scrollbar-width: none; width: calc(100% + 2 * var(--gutter)); }
   .chip { flex: none; }
   .bar-tools { margin-left: 0; }
+}
+/* Very small phones: tighter switches, which scroll sideways if still too wide */
+@media (max-width: 420px) {
+  .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; padding: .3rem .55rem; }
 }

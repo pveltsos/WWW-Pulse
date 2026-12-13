@@ -56,7 +56,7 @@ export function parseConfig(text) {
   (Array.isArray(site.links) ? site.links : []).forEach((l, i) => {
     const where = `site.links[${i}]`;
     if (!/^https?:\/\//.test(l?.url || '')) return err(`${where}: url must start with https://`);
-    config.site.links.push({ label: bilingual(l.label, `${where}.label`), url: String(l.url) });
+    config.site.links.push({ label: bilingual(l.label, `${where}.label`), url: String(l.url), new_window: l.new_window !== false });
   });
 
   for (const [k, v] of Object.entries(raw.settings || {})) {

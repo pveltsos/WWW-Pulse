@@ -22,9 +22,8 @@ site:
   author: Philippe Veltsos
   author_url: https://philippe.veltsos.com
   # Small menu of links shown at the top of the page (and in the footer).
+  # Links open in a new window; add `new_window: false` to open one in place.
   links:
-    - label: { en: Veltsos family, fr: Famille Veltsos }
-      url: https://www.veltsos.com
     - label: { en: Philippe Veltsos, fr: Philippe Veltsos }
       url: https://philippe.veltsos.com
 
