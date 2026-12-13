@@ -38,9 +38,22 @@ export function matchTopics(compiled, text) {
   return found;
 }
 
+const excludeCache = new WeakMap();
+function excluded(source, title) {
+  if (!source.exclude?.length) return false;
+  let matchers = excludeCache.get(source);
+  if (!matchers) excludeCache.set(source, (matchers = source.exclude.map(compileKeyword)));
+  const plain = stripAccents(title);
+  const folded = plain.toLowerCase();
+  return matchers.some((m) => m.re.test(m.caseSensitive ? plain : folded));
+}
+
 // Decides whether an item from `source` is kept, and which topics it gets.
-// Returns null when the item should be dropped.
+// Returns null when the item should be dropped: its title contains one of
+// the source's `exclude` keywords, or (with match: keywords) it does not
+// mention any keyword of the source's topics.
 export function tagItem(compiled, source, item) {
+  if (excluded(source, item.title)) return null;
   const matched = matchTopics(compiled, `${item.title} ${item.summary || ''}`);
   if (source.match === 'keywords') {
     if (!matched.some((t) => source.topics.includes(t))) return null;

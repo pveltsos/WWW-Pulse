@@ -98,8 +98,10 @@ export function parseConfig(text) {
       lang: s.lang ?? 'en',
       topics: Array.isArray(s.topics) ? s.topics.map(String) : [],
       match: s.match ?? 'all',
+      exclude: Array.isArray(s.exclude) ? s.exclude.map(String).filter(Boolean) : [],
       enabled: s.enabled !== false,
     };
+    if (s.exclude != null && !Array.isArray(s.exclude)) err(`${where}: exclude must be a list`);
     if (!KINDS.includes(src.kind)) err(`${where}: kind must be one of ${KINDS.join(', ')}`);
     if (!LANGS.includes(src.lang)) err(`${where}: lang must be one of ${LANGS.join(', ')}`);
     if (!['all', 'keywords'].includes(src.match)) err(`${where}: match must be "all" or "keywords"`);

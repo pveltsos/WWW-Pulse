@@ -71,6 +71,9 @@ topics:
       - OpenSRP
       - OpenELIS
       - OpenCR
+      - public health data
+      - data modernization
+      - Open Health Stack
       - santé numérique
       - e-santé
       - télémédecine
@@ -142,6 +145,8 @@ topics:
       - data exchange
       - X-Road
       - GovStack
+      - verifiable credentials
+      - digital payments
       - 50-in-5
       - infrastructure publique numérique
       - infrastructures publiques numériques
@@ -163,6 +168,8 @@ topics:
 #                       keywords appear in it
 #             keywords keep only items that match one of the keywords of
 #                       `topics` (use for broad sources, e.g. general tech news)
+#   exclude   optional list of keywords: items whose title contains one are
+#             dropped (e.g. job ads). Same matching rules as topic keywords.
 #   enabled   false to switch a source off without deleting it
 #
 # Google News queries accept its search operators: "exact phrase", OR,
@@ -216,8 +223,8 @@ sources:
 
   - id: healthcareitnews
     name: Healthcare IT News
-    type: rss
-    url: https://www.healthcareitnews.com/home/feed
+    type: googlenews
+    query: 'site:healthcareitnews.com (FHIR OR interoperability OR "open source" OR "digital health" OR "artificial intelligence")'
     kind: news
     lang: en
     topics: [digital-health, foss, ai, dpi]
@@ -256,6 +263,92 @@ sources:
     kind: paper
     lang: en
     topics: [digital-health]
+
+  # Added Dec 2026: standard sources, to review.
+  - id: cdc-newsroom
+    name: CDC
+    type: rss
+    url: https://tools.cdc.gov/podcasts/feed.asp?feedid=183
+    kind: news
+    lang: en
+    topics: [digital-health]
+    match: keywords
+
+  - id: gn-who-digital-health
+    name: Google News
+    type: googlenews
+    query: 'site:who.int "digital health"'
+    kind: news
+    lang: en
+    topics: [digital-health]
+
+  - id: gn-who-itu
+    name: Google News
+    type: googlenews
+    query: '"Global Initiative on Digital Health" OR "Be He@lthy, Be Mobile" OR (WHO ITU "digital health")'
+    kind: news
+    lang: en
+    topics: [digital-health]
+
+  - id: gn-devex
+    name: Google News
+    type: googlenews
+    query: 'site:devex.com ("digital health" OR "digital public infrastructure" OR "digital public goods" OR "artificial intelligence" OR "open source")'
+    kind: news
+    lang: en
+    topics: [digital-health, dpi, dpg, ai]
+    match: keywords
+    exclude: [Senior, Junior, Specialist, Manager, Officer, Consultant, Director, Advisor, Analyst, Expert, Coordinator, Lead, Intern, Professional, Jobs, vacancy, hiring]
+
+  - id: gn-digital-square
+    name: Google News
+    type: googlenews
+    query: '"Digital Square" (PATH OR health OR "global goods")'
+    kind: news
+    lang: en
+    topics: [digital-health, dpg]
+
+  - id: gdhn
+    name: Global Digital Health Network
+    type: rss
+    url: https://www.globaldigitalhealthnetwork.org/feed/
+    kind: post
+    lang: en
+    topics: [digital-health]
+
+  - id: ohs-foundation
+    name: Open Health Stack Foundation
+    type: rss
+    url: https://ohs.foundation/feed.xml
+    kind: post
+    lang: en
+    topics: [digital-health, dpg, foss]
+
+  - id: lancet-digital-health
+    name: The Lancet Digital Health
+    type: rss
+    url: https://www.thelancet.com/rssfeed/landig_current.xml
+    kind: paper
+    lang: en
+    topics: [digital-health]
+
+  - id: healthpolicy-watch
+    name: Health Policy Watch
+    type: rss
+    url: https://healthpolicy-watch.news/feed/
+    kind: news
+    lang: en
+    topics: [digital-health, ai, dpi]
+    match: keywords
+
+  - id: ictworks
+    name: ICTworks
+    type: rss
+    url: https://www.ictworks.org/feed/
+    kind: post
+    lang: en
+    topics: [digital-health, dpi, dpg, ai, foss]
+    match: keywords
 
   # --- Open source --------------------------------------------------------
   - id: osi
@@ -298,6 +391,15 @@ sources:
     lang: fr
     topics: [foss]
 
+  # Added Dec 2026: standard sources, to review.
+  - id: linux-foundation
+    name: The Linux Foundation
+    type: rss
+    url: https://www.linuxfoundation.org/blog/rss.xml
+    kind: post
+    lang: en
+    topics: [foss]
+
   # --- Digital public goods -----------------------------------------------
   - id: gn-dpg
     name: Google News
@@ -330,6 +432,23 @@ sources:
     kind: paper
     lang: en
     topics: [dpg]
+
+  # Added Dec 2026: standard sources, to review.
+  - id: google-health
+    name: Google Health
+    type: rss
+    url: https://blog.google/technology/health/rss/
+    kind: post
+    lang: en
+    topics: [digital-health, ai]
+
+  - id: govstack
+    name: GovStack
+    type: rss
+    url: https://govstack.global/feed/
+    kind: post
+    lang: en
+    topics: [dpi, dpg]
 
   # --- Artificial intelligence --------------------------------------------
   - id: mit-tr-ai
@@ -374,6 +493,47 @@ sources:
     lang: en
     topics: [ai, digital-health]
 
+  # Added Dec 2026: standard sources, to review.
+  - id: ai-for-good
+    name: AI for Good (ITU)
+    type: rss
+    url: https://aiforgood.itu.int/feed/
+    kind: post
+    lang: en
+    topics: [ai]
+
+  - id: lf-ai-data
+    name: LF AI & Data
+    type: rss
+    url: https://lfaidata.foundation/feed/
+    kind: post
+    lang: en
+    topics: [ai, foss]
+
+  - id: gn-open-source-ai
+    name: Google News
+    type: googlenews
+    query: '"open source AI" OR "open-source AI" OR "open-weight" OR "open weights model"'
+    kind: news
+    lang: en
+    topics: [ai, foss]
+
+  - id: gn-ai-in-health
+    name: Google News
+    type: googlenews
+    query: '"AI in health" OR "AI in healthcare" OR "AI for health" OR "AI in global health" when:7d'
+    kind: news
+    lang: en
+    topics: [ai, digital-health]
+
+  - id: gn-ia-libre
+    name: Google Actualités
+    type: googlenews
+    query: '"IA open source" OR "IA libre" OR "modèle open source"'
+    kind: news
+    lang: fr
+    topics: [ai, foss]
+
   # --- Digital public infrastructure --------------------------------------
   - id: gn-dpi
     name: Google News
@@ -407,6 +567,66 @@ sources:
     kind: paper
     lang: en
     topics: [dpi]
+
+  # Added Dec 2026: standard sources, to review.
+  - id: cdpi
+    name: Centre for Digital Public Infrastructure
+    type: rss
+    url: https://cdpi.dev/feed/
+    kind: post
+    lang: en
+    topics: [dpi]
+
+  - id: gn-cdpi
+    name: Google News
+    type: googlenews
+    query: '"Centre for Digital Public Infrastructure" OR "Center for Digital Public Infrastructure" OR site:cdpi.dev'
+    kind: news
+    lang: en
+    topics: [dpi]
+
+  - id: gn-codevelop
+    name: Google News
+    type: googlenews
+    query: '"Co-Develop" ("digital public infrastructure" OR DPI)'
+    kind: news
+    lang: en
+    topics: [dpi]
+
+  - id: gn-dpi-ai
+    name: Google News
+    type: googlenews
+    query: '"digital public infrastructure" (AI OR "artificial intelligence")'
+    kind: news
+    lang: en
+    topics: [dpi, ai]
+
+  - id: gn-dpi-components
+    name: Google News
+    type: googlenews
+    query: '"DPI" ("digital ID" OR "digital identity" OR "digital payments" OR "data exchange" OR safeguards)'
+    kind: news
+    lang: en
+    topics: [dpi]
+    match: keywords
+
+  - id: biometric-update
+    name: Biometric Update
+    type: rss
+    url: https://www.biometricupdate.com/feed
+    kind: news
+    lang: en
+    topics: [dpi]
+    match: keywords
+
+  - id: rest-of-world
+    name: Rest of World
+    type: rss
+    url: https://restofworld.org/feed/latest/
+    kind: news
+    lang: en
+    topics: [dpi, dpg, foss, digital-health]
+    match: keywords
 
   # --- Videos (YouTube) ---------------------------------------------------
   # Give either channel_id (starts with UC) or handle (@name). A handle is
@@ -444,3 +664,94 @@ sources:
     kind: video
     lang: en
     topics: [dpg, dpi]
+
+  # Added Dec 2026: channels found with `discover`, to review.
+  - id: yt-cdpi
+    name: CDPI (YouTube)
+    type: youtube
+    channel_id: UCfxHU_gTM-MBgsdoYamztdA
+    kind: video
+    lang: en
+    topics: [dpi]
+
+  - id: yt-codevelop
+    name: Co-Develop (YouTube)
+    type: youtube
+    channel_id: UCyofBVNrlukfDo-8nI4MDdg
+    kind: video
+    lang: en
+    topics: [dpi]
+
+  - id: yt-govstack
+    name: GovStack (YouTube)
+    type: youtube
+    channel_id: UCioNqvg3-9BlSX3jeawtlrw
+    kind: video
+    lang: en
+    topics: [dpi, dpg]
+
+  - id: yt-openmrs
+    name: OpenMRS (YouTube)
+    type: youtube
+    channel_id: UCO-SzHNz1WObfXECRJpnr8A
+    kind: video
+    lang: en
+    topics: [digital-health, dpg, foss]
+
+  - id: yt-cdc
+    name: CDC (YouTube)
+    type: youtube
+    channel_id: UCiMg06DjcUk5FRiM3g5sqoQ
+    kind: video
+    lang: en
+    topics: [digital-health]
+    match: keywords
+
+  - id: yt-google-health
+    name: Google Health (YouTube)
+    type: youtube
+    channel_id: UCzqcfJjCO5C1zUmnxFRGvzg
+    kind: video
+    lang: en
+    topics: [digital-health, ai]
+
+  - id: yt-devex
+    name: Devex (YouTube)
+    type: youtube
+    channel_id: UCmz65lP9teryI2NdQ5aFdag
+    kind: video
+    lang: en
+    topics: [digital-health, dpi, dpg, ai]
+    match: keywords
+
+  - id: yt-dial
+    name: Digital Impact Alliance (YouTube)
+    type: youtube
+    channel_id: UCgMCsn4Ok8hC2SapjUPvMQA
+    kind: video
+    lang: en
+    topics: [dpg, dpi]
+
+  - id: yt-ai-for-good
+    name: AI for Good (YouTube)
+    type: youtube
+    channel_id: UC4e35vN3-tSBZMNLE-wm45A
+    kind: video
+    lang: en
+    topics: [ai]
+
+  - id: yt-huggingface
+    name: Hugging Face (YouTube)
+    type: youtube
+    channel_id: UCHlNU7kIZhRgSbhHvFoy72w
+    kind: video
+    lang: en
+    topics: [ai, foss]
+
+  - id: yt-lf-ai-data
+    name: LF AI & Data (YouTube)
+    type: youtube
+    channel_id: UCfasaeqXJBCAJMNO9HcHfbA
+    kind: video
+    lang: en
+    topics: [ai, foss]

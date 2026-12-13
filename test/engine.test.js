@@ -122,6 +122,10 @@ test('match: keywords drops off-topic items; match: all keeps them', () => {
   assert.equal(tagItem(compiled, strict, { title: 'Kaiser nurses plan a strike', summary: '' }), null);
   assert.deepEqual(tagItem(compiled, strict, { title: 'FHIR and open source', summary: '' }), ['digital-health', 'foss']);
   assert.deepEqual(tagItem(compiled, loose, { title: 'Une fête', summary: '' }), ['foss']);
+  const noJobs = { ...loose, exclude: ['Senior', 'job offer'] };
+  assert.equal(tagItem(compiled, noJobs, { title: 'Senior Program Manager – Open source', summary: '' }), null);
+  assert.equal(tagItem(compiled, noJobs, { title: 'A JOB OFFER in open source', summary: '' }), null);
+  assert.deepEqual(tagItem(compiled, noJobs, { title: 'Seniors learn open source', summary: '' }), ['foss'], 'whole words only');
 });
 
 test('config errors are reported clearly', () => {

@@ -66,6 +66,7 @@ sources:
     lang: en                     # en | fr
     topics: [dpi]
     match: keywords              # optional: keep only items that mention a keyword of `topics`
+    exclude: [Senior, Officer]   # optional: drop items whose title has one of these words (e.g. job ads)
 ```
 
 How keywords match:
@@ -83,6 +84,14 @@ How each type of source is set up:
 | `youtube` | `handle` (`@name`), `channel_id` (`UC…`) or `playlist_id` | A handle is looked up on each run. `npm run check` prints the channel id it finds, which you can paste in as `channel_id`. Shorts are skipped. |
 | `googlenews` | `query` | Supports `"exact phrase"`, `OR`, `site:example.org` and `when:7d`. Use `site:` for organisations without a feed. |
 | `openalex` | `query` | Searches titles and abstracts of papers from the last 90 days. Quote phrases. Commas are not allowed. |
+
+To find a site's feed, or the `channel_id` behind a YouTube handle:
+
+```bash
+npm run discover -- https://example.org @SomeChannel
+```
+
+You can run the same `check` and `discover` commands from GitHub, without installing anything. Open **Actions → Check or discover sources → Run workflow**, and type for example `discover https://example.org @SomeChannel` or `check --source cdpi`. The results are in the run's log. Some sites block other networks, so trying from GitHub is the most reliable test.
 
 After editing, test before you push:
 
@@ -151,6 +160,7 @@ src/feed-parser.js        RSS/Atom parsing
 src/tagger.js             keyword matching
 src/build.js              collect → tag → dedupe → merge → write
 src/atom.js               Atom feeds the site publishes
+src/discover.js           finds feeds and YouTube channel ids (discover command)
 site/                     the page: index.html, style.css, app.js (EN/FR texts are in app.js)
 test/                     tests with feed fixtures (npm test)
 .github/workflows/        scheduled build and GitHub Pages deployment
