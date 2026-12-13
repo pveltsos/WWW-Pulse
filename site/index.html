@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse: digital health, open source, DPGs, AI and DPI</title>
+<meta name="description" content="The latest news, posts, videos and research on digital health, open source, digital public goods, AI and digital public infrastructure, in English and French.">
+<meta name="theme-color" content="#131C2A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/atom+xml" title="Pulse: all topics" href="feeds/all.xml">
+<link rel="alternate" hreflang="en" href="?lang=en">
+<link rel="alternate" hreflang="fr" href="?lang=fr">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#feed" data-i18n="skip">Skip to the news</a>
+
+<header class="top">
+  <svg class="beat" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 70 H420 l18 -8 14 8 h40 l14 -56 20 104 16 -60 12 12 h70 l16 -10 16 10 H1200"/></svg>
+  <div class="wrap top-row">
+    <a class="brand" href="./" aria-label="Pulse">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M5 17h6l2.5-7 4 14 3-9 1.5 2H27"/></svg>
+      <span id="site-title">Pulse</span>
+    </a>
+    <nav class="top-nav" aria-label="Site">
+      <a href="#follow" data-i18n="navFollow">Follow</a>
+      <a href="#sources" data-i18n="navSources">Sources</a>
+      <button class="lang" id="lang" type="button" aria-label="Français">FR</button>
+    </nav>
+  </div>
+  <div class="wrap hero">
+    <h1 id="tagline" data-i18n="taglineFallback">The latest on digital health, open source, digital public goods, AI and digital public infrastructure.</h1>
+    <p class="updated" id="updated" aria-live="polite"></p>
+  </div>
+</header>
+
+<div class="bar" id="bar">
+  <div class="wrap bar-row">
+    <div class="chips" id="topics" role="group" aria-labelledby="topics-label">
+      <span class="visually-hidden" id="topics-label" data-i18n="topicsLabel">Topics</span>
+    </div>
+    <div class="bar-tools">
+      <div class="seg" id="kinds" role="group" aria-labelledby="kinds-label">
+        <span class="visually-hidden" id="kinds-label" data-i18n="kindsLabel">Type</span>
+      </div>
+      <div class="seg" id="langs" role="group" aria-labelledby="langs-label">
+        <span class="visually-hidden" id="langs-label" data-i18n="langsLabel">Language of the items</span>
+      </div>
+      <label class="search">
+        <span class="visually-hidden" data-i18n="searchLabel">Search</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="q" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="Search">
+      </label>
+    </div>
+  </div>
+</div>
+
+<main class="wrap layout">
+  <section class="feed" id="feed" aria-labelledby="feed-title" tabindex="-1">
+    <h2 class="visually-hidden" id="feed-title" data-i18n="feedTitle">Latest items</h2>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div id="list"><p class="loading" data-i18n="loading">Loading…</p></div>
+    <button class="more" id="more" type="button" hidden data-i18n="more">Show more</button>
+  </section>
+
+  <aside class="side">
+    <section class="card" id="follow" aria-labelledby="follow-title">
+      <h2 id="follow-title" data-i18n="followTitle">Follow in a feed reader</h2>
+      <p class="small" data-i18n="followText">Each topic has its own Atom feed.</p>
+      <ul class="feeds" id="feeds"></ul>
+    </section>
+    <section class="card" id="about" aria-labelledby="about-title">
+      <h2 id="about-title" data-i18n="aboutTitle">About</h2>
+      <p class="small" data-i18n-html="aboutText"></p>
+    </section>
+    <section class="card" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-i18n="sourcesTitle">Sources</h2>
+      <p class="small" id="sources-summary"></p>
+      <details>
+        <summary data-i18n="sourcesShow">Show all sources</summary>
+        <ul class="sources" id="source-list"></ul>
+      </details>
+    </section>
+  </aside>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <span id="foot-by"></span>
+    <span><a href="https://github.com/pveltsos/www-pulse" data-i18n="footCode">Source code</a> · <span data-i18n="footData">Data from the publishers' own feeds, Google News, YouTube and OpenAlex.</span></span>
+  </div>
+</footer>
+
+<noscript><p class="wrap noscript">This page needs JavaScript to list the news. You can follow the <a href="feeds/all.xml">Atom feed</a> instead.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,4 @@
+node_modules/
+public/
+previous.json
+.DS_Store

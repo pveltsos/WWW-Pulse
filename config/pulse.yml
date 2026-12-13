@@ -1,0 +1,440 @@
+# WWW-Pulse configuration
+# ---------------------------------------------------------------------------
+# Everything the aggregator shows comes from this file:
+#   site      titles and texts shown on the page (EN + FR)
+#   settings  how much history to keep and how often sources are read
+#   topics    the subjects, with keywords used to tag items automatically
+#   sources   where items come from (RSS/Atom, YouTube, Google News, OpenAlex)
+#
+# After editing, run `npm run check` to validate this file and try every source,
+# then `npm run build` to rebuild the site locally (see README.md).
+# ---------------------------------------------------------------------------
+
+site:
+  title:
+    en: Pulse
+    fr: Pulse
+  tagline:
+    en: The latest on digital health, open source, digital public goods, AI and digital public infrastructure.
+    fr: L'actualité de la santé numérique, du logiciel libre, des biens publics numériques, de l'IA et des infrastructures publiques numériques.
+  # Public address of the site, used in the RSS/Atom feeds it publishes.
+  url: https://pulse.veltsos.com
+  author: Philippe Veltsos
+  author_url: https://phil.veltsos.com
+
+settings:
+  max_age_days: 120        # drop items older than this
+  max_items: 900           # keep at most this many items, newest first
+  per_source_limit: 40     # read at most this many items from each source per run
+  summary_length: 280      # characters kept from each item's description
+  timeout_seconds: 20
+  concurrency: 6
+
+# ---------------------------------------------------------------------------
+# Topics
+#   id        short identifier used by sources (letters, digits, dashes)
+#   label     name shown on the page, in English and French
+#   keywords  words or phrases that tag an item with this topic when they
+#             appear in its title or summary. Matching ignores case and
+#             accents, and only matches whole words. A keyword written in
+#             CAPITALS (e.g. AI, DPI) only matches in capitals, so "AI" does
+#             not match "said" or "Ai".
+# ---------------------------------------------------------------------------
+topics:
+  - id: digital-health
+    label: { en: Digital health, fr: Santé numérique }
+    color: "#1FB5A1"
+    keywords:
+      - digital health
+      - eHealth
+      - mHealth
+      - telemedicine
+      - telehealth
+      - health information system
+      - health information systems
+      - health information exchange
+      - electronic health record
+      - electronic medical record
+      - EHR
+      - EMR
+      - HL7
+      - FHIR
+      - OpenHIE
+      - DHIS2
+      - OpenMRS
+      - OpenSRP
+      - OpenELIS
+      - OpenCR
+      - santé numérique
+      - e-santé
+      - télémédecine
+      - dossier médical
+      - système d'information sanitaire
+      - systèmes d'information sanitaire
+      - système d'information de santé
+
+  - id: foss
+    label: { en: Open source, fr: Logiciel libre }
+    color: "#3E7BD6"
+    keywords:
+      - open source
+      - open-source
+      - free software
+      - FOSS
+      - FLOSS
+      - Linux
+      - GPL
+      - Apache License
+      - open standards
+      - logiciel libre
+      - logiciels libres
+      - code source ouvert
+
+  - id: dpg
+    label: { en: Digital public goods, fr: Biens publics numériques }
+    color: "#8A5CD1"
+    keywords:
+      - digital public good
+      - digital public goods
+      - DPG
+      - DPGs
+      - DPGA
+      - digital global goods
+      - digital global good
+      - Global Goods Guidebook
+      - bien public numérique
+      - biens publics numériques
+      - biens numériques mondiaux
+
+  - id: ai
+    label: { en: Artificial intelligence, fr: Intelligence artificielle }
+    color: "#D9822B"
+    keywords:
+      - artificial intelligence
+      - machine learning
+      - deep learning
+      - large language model
+      - large language models
+      - LLM
+      - LLMs
+      - generative AI
+      - AI
+      - intelligence artificielle
+      - apprentissage automatique
+      - IA
+
+  - id: dpi
+    label: { en: Digital public infrastructure, fr: Infrastructures publiques numériques }
+    color: "#C4481F"
+    keywords:
+      - digital public infrastructure
+      - DPI
+      - digital identity
+      - digital ID
+      - MOSIP
+      - interoperable payments
+      - data exchange
+      - X-Road
+      - GovStack
+      - 50-in-5
+      - infrastructure publique numérique
+      - infrastructures publiques numériques
+      - identité numérique
+
+# ---------------------------------------------------------------------------
+# Sources
+#   id        unique short identifier (letters, digits, dashes)
+#   name      shown on each item
+#   type      rss       any RSS or Atom feed            -> needs: url
+#             youtube   a YouTube channel's latest videos -> needs: channel_id (UC...)
+#                                                          or handle (@name)
+#             googlenews a Google News search            -> needs: query
+#             openalex  recent research papers           -> needs: query
+#   kind      what the items are: news, post, video or paper
+#   lang      language of the items: en or fr
+#   topics    topics every item of this source belongs to
+#   match     all      (default) keep every item; also add topics whose
+#                       keywords appear in it
+#             keywords keep only items that match one of the keywords of
+#                       `topics` (use for broad sources, e.g. general tech news)
+#   enabled   false to switch a source off without deleting it
+#
+# Google News queries accept its search operators: "exact phrase", OR,
+# site:example.org and when:7d (last 7 days). Google's feed terms limit their
+# use to personal, non-commercial feed reading; switch these sources off if
+# that does not fit how the site is used.
+# ---------------------------------------------------------------------------
+sources:
+
+  # --- Digital health ------------------------------------------------------
+  - id: who-news
+    name: World Health Organization
+    type: rss
+    url: https://www.who.int/rss-feeds/news-english.xml
+    kind: news
+    lang: en
+    topics: [digital-health]
+    match: keywords
+
+  - id: hl7-blog
+    name: HL7 International
+    type: rss
+    url: https://blog.hl7.org/rss.xml
+    kind: post
+    lang: en
+    topics: [digital-health]
+
+  - id: dhis2
+    name: DHIS2
+    type: rss
+    url: https://dhis2.org/feed/
+    kind: post
+    lang: en
+    topics: [digital-health, dpg, foss]
+
+  - id: openmrs
+    name: OpenMRS
+    type: rss
+    url: https://openmrs.org/feed/
+    kind: post
+    lang: en
+    topics: [digital-health, dpg, foss]
+
+  - id: ohie
+    name: OpenHIE
+    type: rss
+    url: https://ohie.org/feed/
+    kind: post
+    lang: en
+    topics: [digital-health]
+
+  - id: healthcareitnews
+    name: Healthcare IT News
+    type: rss
+    url: https://www.healthcareitnews.com/home/feed
+    kind: news
+    lang: en
+    topics: [digital-health, foss, ai, dpi]
+    match: keywords
+
+  - id: gn-digital-health
+    name: Google News
+    type: googlenews
+    query: '"digital health" (Africa OR Asia OR "low-income" OR "global health" OR WHO) when:7d'
+    kind: news
+    lang: en
+    topics: [digital-health]
+    match: keywords
+
+  - id: gn-health-oss
+    name: Google News
+    type: googlenews
+    query: 'DHIS2 OR OpenMRS OR OpenHIE OR OpenSRP OR "open source health"'
+    kind: news
+    lang: en
+    topics: [digital-health, foss]
+
+  - id: gn-sante-numerique
+    name: Google Actualités
+    type: googlenews
+    query: '"santé numérique" when:7d'
+    kind: news
+    lang: fr
+    topics: [digital-health]
+    match: keywords
+
+  - id: openalex-digital-health
+    name: OpenAlex
+    type: openalex
+    query: '"digital health" "low- and middle-income"'
+    kind: paper
+    lang: en
+    topics: [digital-health]
+
+  # --- Open source --------------------------------------------------------
+  - id: osi
+    name: Open Source Initiative
+    type: rss
+    url: https://opensource.org/feed
+    kind: post
+    lang: en
+    topics: [foss]
+
+  - id: fsfe
+    name: FSFE
+    type: rss
+    url: https://fsfe.org/news/news.en.rss
+    kind: news
+    lang: en
+    topics: [foss]
+
+  - id: lwn
+    name: LWN.net
+    type: rss
+    url: https://lwn.net/headlines/newrss
+    kind: news
+    lang: en
+    topics: [foss]
+
+  - id: linuxfr
+    name: LinuxFr.org
+    type: rss
+    url: https://linuxfr.org/news.atom
+    kind: news
+    lang: fr
+    topics: [foss]
+
+  - id: gn-logiciel-libre
+    name: Google Actualités
+    type: googlenews
+    query: '"logiciel libre" OR "open source" when:7d'
+    kind: news
+    lang: fr
+    topics: [foss]
+
+  # --- Digital public goods -----------------------------------------------
+  - id: gn-dpg
+    name: Google News
+    type: googlenews
+    query: '"digital public goods" OR "digital public good" OR "digital global goods"'
+    kind: news
+    lang: en
+    topics: [dpg]
+
+  - id: gn-dpga-site
+    name: Google News
+    type: googlenews
+    query: 'site:digitalpublicgoods.net'
+    kind: post
+    lang: en
+    topics: [dpg]
+
+  - id: dial
+    name: Digital Impact Alliance
+    type: rss
+    url: https://dial.global/feed/
+    kind: post
+    lang: en
+    topics: [dpg, dpi]
+
+  - id: openalex-dpg
+    name: OpenAlex
+    type: openalex
+    query: '"digital public goods"'
+    kind: paper
+    lang: en
+    topics: [dpg]
+
+  # --- Artificial intelligence --------------------------------------------
+  - id: mit-tr-ai
+    name: MIT Technology Review
+    type: rss
+    url: https://www.technologyreview.com/topic/artificial-intelligence/feed
+    kind: news
+    lang: en
+    topics: [ai]
+
+  - id: huggingface
+    name: Hugging Face
+    type: rss
+    url: https://huggingface.co/blog/feed.xml
+    kind: post
+    lang: en
+    topics: [ai, foss]
+
+  - id: gn-ai-health
+    name: Google News
+    type: googlenews
+    query: '"artificial intelligence" (health OR "global health" OR "public sector") when:7d'
+    kind: news
+    lang: en
+    topics: [ai]
+    match: keywords
+
+  - id: gn-ia-sante
+    name: Google Actualités
+    type: googlenews
+    query: '"intelligence artificielle" (santé OR "service public") when:7d'
+    kind: news
+    lang: fr
+    topics: [ai]
+    match: keywords
+
+  - id: openalex-ai-health
+    name: OpenAlex
+    type: openalex
+    query: '"large language model" "global health"'
+    kind: paper
+    lang: en
+    topics: [ai, digital-health]
+
+  # --- Digital public infrastructure --------------------------------------
+  - id: gn-dpi
+    name: Google News
+    type: googlenews
+    query: '"digital public infrastructure"'
+    kind: news
+    lang: en
+    topics: [dpi]
+
+  - id: gn-ipn
+    name: Google Actualités
+    type: googlenews
+    query: '"infrastructure publique numérique" OR "infrastructures publiques numériques"'
+    kind: news
+    lang: fr
+    topics: [dpi]
+
+  - id: gn-mosip
+    name: Google News
+    type: googlenews
+    query: 'MOSIP OR GovStack OR "X-Road" OR "50-in-5"'
+    kind: news
+    lang: en
+    topics: [dpi]
+    match: keywords
+
+  - id: openalex-dpi
+    name: OpenAlex
+    type: openalex
+    query: '"digital public infrastructure"'
+    kind: paper
+    lang: en
+    topics: [dpi]
+
+  # --- Videos (YouTube) ---------------------------------------------------
+  # Give either channel_id (starts with UC) or handle (@name). A handle is
+  # looked up on each run; `npm run check` prints the channel_id it finds,
+  # which you can paste here to skip the lookup.
+  - id: yt-who
+    name: World Health Organization (YouTube)
+    type: youtube
+    handle: "@WHO"
+    kind: video
+    lang: en
+    topics: [digital-health]
+    match: keywords
+
+  - id: yt-dhis2
+    name: DHIS2 (YouTube)
+    type: youtube
+    handle: "@DHIS2org"
+    kind: video
+    lang: en
+    topics: [digital-health, dpg]
+
+  - id: yt-linux-foundation
+    name: The Linux Foundation (YouTube)
+    type: youtube
+    handle: "@LinuxfoundationOrg"
+    kind: video
+    lang: en
+    topics: [foss]
+
+  - id: yt-dpga
+    name: Digital Public Goods Alliance (YouTube)
+    type: youtube
+    handle: "@digitalpublicgoodsalliance"
+    kind: video
+    lang: en
+    topics: [dpg, dpi]

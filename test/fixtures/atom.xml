@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>LinuxFr</title>
+  <entry>
+    <title type="html">Sortie de LibreOffice : le logiciel libre continue</title>
+    <link rel="alternate" type="text/html" href="https://linuxfr.org/news/libreoffice"/>
+    <link rel="replies" href="https://linuxfr.org/news/libreoffice/comments"/>
+    <published>2026-12-09T08:00:00+01:00</published>
+    <author><name>Ana</name></author>
+    <content type="html">&lt;p&gt;Une nouvelle version, avec de l&amp;#39;IA en option.&lt;/p&gt;</content>
+  </entry>
+</feed>

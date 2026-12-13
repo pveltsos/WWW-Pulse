@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <title>DHIS2</title>
+ <entry>
+  <id>yt:video:abc123</id>
+  <title>Digital public goods in practice</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=abc123"/>
+  <published>2026-12-08T15:00:00+00:00</published>
+  <media:group>
+   <media:title>Digital public goods in practice</media:title>
+   <media:thumbnail url="https://i2.ytimg.com/vi/abc123/hqdefault.jpg" width="480" height="360"/>
+   <media:description>How countries use DHIS2.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:short1</id>
+  <title>A short</title>
+  <link rel="alternate" href="https://www.youtube.com/shorts/short1"/>
+  <published>2026-12-08T16:00:00+00:00</published>
+ </entry>
+</feed>

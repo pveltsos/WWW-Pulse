@@ -1,0 +1,30 @@
+{
+  "name": "www-pulse",
+  "version": "1.0.0",
+  "description": "News aggregator for digital health, FOSS, DPGs, AI and DPI (EN/FR)",
+  "scripts": {
+    "build": "node bin/pulse.js build",
+    "check": "node bin/pulse.js check",
+    "serve": "node bin/pulse.js serve",
+    "test": "node --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pveltsos/www-pulse.git"
+  },
+  "keywords": [],
+  "author": "",
+  "bugs": {
+    "url": "https://github.com/pveltsos/www-pulse/issues"
+  },
+  "homepage": "https://github.com/pveltsos/www-pulse#readme",
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "js-yaml": "^4.3.3"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}

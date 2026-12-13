@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+  <title>Example Health Blog</title>
+  <item>
+    <title><![CDATA[DHIS2 &amp; FHIR: a new release]]></title>
+    <link>https://www.example.org/blog/dhis2-fhir/?utm_source=rss&amp;utm_medium=feed</link>
+    <pubDate>Fri, 11 Dec 2026 09:30:00 +0000</pubDate>
+    <dc:creator>Jane Doe</dc:creator>
+    <description><![CDATA[<p>The <b>open-source</b> platform adds HL7 FHIR support.</p><script>alert(1)</script>]]></description>
+    <media:content url="https://www.example.org/img/fhir.jpg" medium="image"/>
+  </item>
+  <item>
+    <title>Kaiser nurses plan a strike</title>
+    <link>https://www.example.org/blog/strike</link>
+    <pubDate>Thu, 10 Dec 2026 09:30:00 +0000</pubDate>
+    <description>Nothing about the site's topics, she said.</description>
+  </item>
+  <item>
+    <title>No link here</title>
+    <description>Should be dropped.</description>
+  </item>
+</channel>
+</rss>
