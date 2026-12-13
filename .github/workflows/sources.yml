@@ -1,0 +1,40 @@
+name: Check or discover sources
+
+# Run by hand from the Actions tab:
+#   check                       validate config/pulse.yml and try every source
+#   check --source who-news     try one source and list the items it keeps
+#   discover https://example.org @YouTubeHandle
+#                               find a site's feeds or a channel's channel_id
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "check, check --source ID, or discover URL/@handle ..."
+        required: true
+        default: check
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run
+        env:
+          COMMAND: ${{ inputs.command }}
+        run: |
+          case "$COMMAND" in
+            check*|discover*) ;;
+            *) echo "Only check and discover are allowed here."; exit 2 ;;
+          esac
+          # Split into words without letting the shell interpret anything else.
+          read -r -a ARGS <<< "$COMMAND"
+          node bin/pulse.js "${ARGS[@]}"

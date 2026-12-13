@@ -4,6 +4,7 @@
 //   node bin/pulse.js build [--out public] [--previous URL|FILE]
 //   node bin/pulse.js check [--source ID]
 //   node bin/pulse.js serve [--out public] [--port 8080]
+//   node bin/pulse.js discover https://example.org @YouTubeHandle ...
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve, extname, normalize, sep } from 'node:path';
 import { createServer } from 'node:http';
@@ -11,6 +12,7 @@ import { readFile } from 'node:fs/promises';
 import { loadConfig } from '../src/config.js';
 import { build, loadPrevious, collect, assemble } from '../src/build.js';
 import { defaultContext } from '../src/sources.js';
+import { discover } from '../src/discover.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -75,6 +77,17 @@ async function main() {
     return;
   }
 
+  if (command === 'discover') {
+    const targets = opts._.slice(1);
+    if (!targets.length) {
+      console.error('give one or more website addresses or YouTube handles, e.g. discover https://example.org @SomeChannel');
+      process.exit(2);
+    }
+    const ctx = defaultContext(config.settings);
+    for (const t of targets) await discover(t, ctx);
+    return;
+  }
+
   if (command === 'serve') {
     const outDir = resolve(opts.out || join(root, 'public'));
     const port = Number(opts.port || 8080);
@@ -93,7 +106,7 @@ async function main() {
     return;
   }
 
-  console.error(`unknown command "${command}" (use build, check or serve)`);
+  console.error(`unknown command "${command}" (use build, check, discover or serve)`);
   process.exit(2);
 }
 

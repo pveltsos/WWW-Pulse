@@ -6,6 +6,7 @@
     "build": "node bin/pulse.js build",
     "check": "node bin/pulse.js check",
     "serve": "node bin/pulse.js serve",
+    "discover": "node bin/pulse.js discover",
     "test": "node --test test/*.test.js"
   },
   "repository": {

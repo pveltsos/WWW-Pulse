@@ -11,6 +11,7 @@ import { parseConfig, loadConfig } from '../src/config.js';
 import { compileTopics, matchTopics, tagItem } from '../src/tagger.js';
 import { collect, assemble, dedupe, writeSite } from '../src/build.js';
 import { findChannelId, googleNewsUrl, openAlexUrl, rebuildAbstract } from '../src/sources.js';
+import { feedLinks } from '../src/discover.js';
 import { stripHtml, urlKey, truncate, titleKey } from '../src/text.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -245,4 +246,17 @@ test('writes data and Atom feeds', async () => {
   assert.match(atom, /DHIS2 &amp; FHIR/);
   // The Atom output must itself be readable by a feed parser.
   assert.equal(parseFeed(atom).length, data.items.length);
+});
+
+test('finds feed links in a web page', () => {
+  const html = `<head>
+    <link rel="alternate" type="application/rss+xml" title="News" href="/feed/">
+    <link type="application/atom+xml" href="https://example.org/atom.xml" rel="alternate">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="alternate" hreflang="fr" href="/fr/">
+  </head>`;
+  assert.deepEqual(feedLinks(html, 'https://example.org/blog/'), [
+    { url: 'https://example.org/feed/', title: 'News' },
+    { url: 'https://example.org/atom.xml', title: '' },
+  ]);
 });
