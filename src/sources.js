@@ -1,7 +1,7 @@
 // One reader per source type. Each returns plain entries
 //   { title, url, date, summary, image, author, publisher }
 // which build.js turns into items.
-import { fetchText, fetchJson } from './http.js';
+import { fetchText } from './http.js';
 import { parseFeed } from './feed-parser.js';
 import { truncate } from './text.js';
 
@@ -132,12 +132,32 @@ async function readOpenAlex(source, ctx) {
   return (data.results || []).map(openAlexEntry);
 }
 
+// Some hosts refuse bursts of requests (Google News answers 503). Requests
+// to these hosts are sent one at a time, with a pause between them.
+export const SLOW_HOSTS = { 'news.google.com': 2500 };
+
+export function throttle(fetcher, gaps = SLOW_HOSTS, sleep = (ms) => new Promise((r) => setTimeout(r, ms))) {
+  const queues = new Map();
+  return (url, o) => {
+    let host = '';
+    try { host = new URL(url).hostname; } catch {}
+    const gap = gaps[host];
+    if (!gap) return fetcher(url, o);
+    const previous = queues.get(host) || Promise.resolve();
+    const run = previous.then(() => fetcher(url, o));
+    // The next request waits for this one to end, then for the gap.
+    queues.set(host, run.catch(() => {}).then(() => sleep(gap)));
+    return run;
+  };
+}
+
 export function defaultContext(settings, now = Date.now()) {
   const opts = { timeoutSeconds: settings.timeout_seconds };
+  const text = throttle((url, o) => fetchText(url, { ...opts, ...(url.includes('news.google.com') ? { retries: 2, retryDelay: 8000 } : {}), ...o }));
   return {
     settings,
     now,
-    fetchText: (url, o) => fetchText(url, { ...opts, ...o }),
-    fetchJson: (url, o) => fetchJson(url, { ...opts, ...o }),
+    fetchText: text,
+    fetchJson: async (url, o) => JSON.parse(await text(url, { ...o, accept: 'application/json' })),
   };
 }

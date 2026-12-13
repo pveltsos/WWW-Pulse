@@ -2,7 +2,7 @@
 // and 5xx answers.
 const USER_AGENT = 'WWW-Pulse/1.0 (feed aggregator; +https://github.com/pveltsos/www-pulse)';
 
-export async function fetchText(url, { timeoutSeconds = 20, accept = '*/*', retries = 1 } = {}) {
+export async function fetchText(url, { timeoutSeconds = 20, accept = '*/*', retries = 1, retryDelay = 1500 } = {}) {
   let lastError;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
@@ -14,7 +14,7 @@ export async function fetchText(url, { timeoutSeconds = 20, accept = '*/*', retr
       if (!res.ok) {
         const error = new Error(`HTTP ${res.status} ${res.statusText}`.trim());
         error.status = res.status;
-        if (res.status < 500 || attempt === retries) throw error;
+        if ((res.status < 500 && res.status !== 429) || attempt === retries) throw error;
         lastError = error;
       } else {
         return await res.text();
@@ -24,9 +24,9 @@ export async function fetchText(url, { timeoutSeconds = 20, accept = '*/*', retr
       lastError = e.name === 'TimeoutError'
         ? new Error(`timed out after ${timeoutSeconds}s`)
         : cause && !e.status ? new Error(`${e.message} (${cause})`) : e;
-      if (e.status && e.status < 500) throw lastError;
+      if (e.status && e.status < 500 && e.status !== 429) throw lastError;
     }
-    if (attempt < retries) await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+    if (attempt < retries) await new Promise((r) => setTimeout(r, retryDelay * (attempt + 1)));
   }
   throw lastError;
 }

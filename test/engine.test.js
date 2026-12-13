@@ -10,7 +10,7 @@ import { parseFeed } from '../src/feed-parser.js';
 import { parseConfig, loadConfig } from '../src/config.js';
 import { compileTopics, matchTopics, tagItem } from '../src/tagger.js';
 import { collect, assemble, dedupe, writeSite } from '../src/build.js';
-import { findChannelId, googleNewsUrl, openAlexUrl, rebuildAbstract } from '../src/sources.js';
+import { findChannelId, googleNewsUrl, openAlexUrl, rebuildAbstract, throttle } from '../src/sources.js';
 import { feedLinks } from '../src/discover.js';
 import { stripHtml, urlKey, truncate, titleKey } from '../src/text.js';
 
@@ -263,4 +263,25 @@ test('finds feed links in a web page', () => {
     { url: 'https://example.org/feed/', title: 'News' },
     { url: 'https://example.org/atom.xml', title: '' },
   ]);
+});
+
+test('requests to slow hosts are sent one at a time, with a gap', async () => {
+  const log = [];
+  let active = 0;
+  const fetcher = async (url) => {
+    active++;
+    log.push({ url, active });
+    await new Promise((r) => setTimeout(r, 5));
+    active--;
+    if (url.endsWith('fail')) throw new Error('503');
+    return url;
+  };
+  const gaps = [];
+  const t = throttle(fetcher, { 'slow.example': 20 }, async (ms) => { gaps.push(ms); });
+  const results = await Promise.allSettled([
+    t('https://slow.example/a'), t('https://slow.example/fail'), t('https://slow.example/c'), t('https://fast.example/x'),
+  ]);
+  assert.deepEqual(results.map((r) => r.status), ['fulfilled', 'rejected', 'fulfilled', 'fulfilled']);
+  assert.ok(log.filter((l) => l.url.includes('slow')).every((l) => l.active <= 2), 'slow host never overlaps itself');
+  assert.equal(gaps.length >= 2, true, 'waits between requests, even after a failure');
 });
