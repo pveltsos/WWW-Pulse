@@ -27,8 +27,9 @@
       <span id="site-title">Pulse</span>
     </a>
     <nav class="top-nav" aria-label="Site">
-      <a href="#follow" data-i18n="navFollow">Follow</a>
-      <a href="#sources" data-i18n="navSources">Sources</a>
+      <a class="in-page" href="#follow" data-i18n="navFollow">Follow</a>
+      <a class="in-page" href="#sources" data-i18n="navSources">Sources</a>
+      <ul class="links" id="links" hidden></ul>
       <button class="lang" id="lang" type="button" aria-label="Français">FR</button>
     </nav>
   </div>
@@ -91,6 +92,7 @@
 <footer class="foot">
   <div class="wrap foot-row">
     <span id="foot-by"></span>
+    <ul class="foot-links" id="foot-links" hidden></ul>
     <span><a href="https://github.com/pveltsos/www-pulse" data-i18n="footCode">Source code</a> · <span data-i18n="footData">Data from the publishers' own feeds, Google News, YouTube and OpenAlex.</span></span>
   </div>
 </footer>

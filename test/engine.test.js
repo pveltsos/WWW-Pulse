@@ -136,6 +136,9 @@ sources:
   });
   assert.throws(() => parseConfig(CONFIG_YAML.replace('topics: [dpi]', 'topics: [nope]')), /unknown topic "nope"/);
   assert.throws(() => parseConfig(CONFIG_YAML.replace('max_age_days: 30', 'max_age_dayz: 30')), /unknown setting/);
+  assert.throws(() => parseConfig(CONFIG_YAML.replace('  url: https://pulse.example.org', '  url: https://pulse.example.org\n  links:\n    - { label: x, url: "javascript:alert(1)" }')), /url must start with https/);
+  const linked = parseConfig(CONFIG_YAML.replace('  url: https://pulse.example.org', '  url: https://pulse.example.org\n  links:\n    - { label: { en: Family, fr: Famille }, url: "https://www.example.org" }'));
+  assert.deepEqual(linked.site.links, [{ label: { en: 'Family', fr: 'Famille' }, url: 'https://www.example.org' }]);
 });
 
 test('the shipped config/pulse.yml is valid', async () => {

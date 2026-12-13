@@ -45,11 +45,19 @@ export function parseConfig(text) {
       url: site.url ? String(site.url).replace(/\/+$/, '') : '',
       author: site.author ? String(site.author) : '',
       author_url: site.author_url ? String(site.author_url) : '',
+      links: [],
     },
     settings: { ...DEFAULT_SETTINGS },
     topics: [],
     sources: [],
   };
+
+  if (site.links != null && !Array.isArray(site.links)) err('site.links: must be a list');
+  (Array.isArray(site.links) ? site.links : []).forEach((l, i) => {
+    const where = `site.links[${i}]`;
+    if (!/^https?:\/\//.test(l?.url || '')) return err(`${where}: url must start with https://`);
+    config.site.links.push({ label: bilingual(l.label, `${where}.label`), url: String(l.url) });
+  });
 
   for (const [k, v] of Object.entries(raw.settings || {})) {
     if (!(k in DEFAULT_SETTINGS)) err(`settings.${k}: unknown setting (known: ${Object.keys(DEFAULT_SETTINGS).join(', ')})`);

@@ -20,7 +20,13 @@ site:
   # Public address of the site, used in the RSS/Atom feeds it publishes.
   url: https://pulse.veltsos.com
   author: Philippe Veltsos
-  author_url: https://phil.veltsos.com
+  author_url: https://philippe.veltsos.com
+  # Small menu of links shown at the top of the page (and in the footer).
+  links:
+    - label: { en: Veltsos family, fr: Famille Veltsos }
+      url: https://www.veltsos.com
+    - label: { en: Philippe Veltsos, fr: Philippe Veltsos }
+      url: https://philippe.veltsos.com
 
 settings:
   max_age_days: 120        # drop items older than this

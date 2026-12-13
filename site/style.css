@@ -1,7 +1,7 @@
 /*
   VOICE   Calm, expert, current: a professional's reading desk.
   IDEA    A heartbeat of the field: one pulse line, then the stream of what is new.
-  COLOUR  Same family as phil.veltsos.com: slate night, teal for action, a pale wash; topic colours as small dots.
+  COLOUR  Same family as the CV site (philippe.veltsos.com): slate night, teal for action, a pale wash; topic colours as small dots.
   TYPE    Public Sans throughout.
   LAYOUT  Dark header band, sticky filter bar, a reading column with a narrow side column on wide screens.
 */
@@ -147,7 +147,15 @@ summary { cursor: pointer; color: var(--teal-ink); font-weight: 600; }
 .noscript { padding: 2rem var(--gutter); }
 
 @media (prefers-reduced-motion: reduce) { .beat path { animation: none; stroke-dashoffset: 0; } }
-@media (max-width: 640px) { .top-nav a { display: none; } }
+/* Menu of links to the other Veltsos sites */
+.links { display: flex; align-items: center; gap: 1.25rem; list-style: none; margin: 0; padding: 0 0 0 1.5rem; border-left: 1px solid rgba(255,255,255,.2); }
+.links a { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
+.links svg, .foot-links svg { width: .75rem; height: .75rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+.foot-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; list-style: none; margin: 0; padding: 0; }
+.foot-links a { display: inline-flex; align-items: center; gap: .3rem; }
+@media (max-width: 760px) { .top-nav .in-page { display: none; } .links { border-left: 0; padding-left: 0; gap: 1rem; } }
+@media (max-width: 480px) { .top-nav { gap: .9rem; } .links a { font-size: .8125rem; } .links svg { display: none; } .brand span { font-size: 1.1rem; } }
+@media (max-width: 420px) { .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 /* Phones: the bar scrolls with the page, topics scroll sideways */
 @media (max-width: 720px) {
   .bar { position: static; }

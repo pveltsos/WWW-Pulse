@@ -28,7 +28,7 @@
       followText: 'Each topic has its own Atom feed.',
       allFeed: 'All topics',
       aboutTitle: 'About',
-      aboutText: 'Pulse gathers what is new in digital health, open source, digital public goods (DPGs), artificial intelligence and digital public infrastructure (DPI), from the publishers\' own feeds, Google News, YouTube and OpenAlex. It is updated several times a day. Each item links to the original. Curated by <a href="https://phil.veltsos.com">Philippe Veltsos</a>.',
+      aboutText: 'Pulse gathers what is new in digital health, open source, digital public goods (DPGs), artificial intelligence and digital public infrastructure (DPI), from the publishers\' own feeds, Google News, YouTube and OpenAlex. It is updated several times a day. Each item links to the original. Curated by <a href="https://philippe.veltsos.com">Philippe Veltsos</a>.',
       sourcesTitle: 'Sources', sourcesShow: 'Show all sources',
       sourcesSummary: (ok, all) => `${ok} of ${all} sources answered at the last update.`,
       sourceFailed: 'not reachable', sourceOff: 'switched off',
@@ -61,7 +61,7 @@
       followText: 'Chaque thème a son propre flux Atom.',
       allFeed: 'Tous les thèmes',
       aboutTitle: 'À propos',
-      aboutText: 'Pulse rassemble l\'actualité de la santé numérique, du logiciel libre, des biens publics numériques (BPN), de l\'intelligence artificielle et des infrastructures publiques numériques (IPN), à partir des flux des éditeurs, de Google Actualités, de YouTube et d\'OpenAlex. Il est mis à jour plusieurs fois par jour. Chaque contenu renvoie à l\'original. Sélection de <a href="https://phil.veltsos.com">Philippe Veltsos</a>.',
+      aboutText: 'Pulse rassemble l\'actualité de la santé numérique, du logiciel libre, des biens publics numériques (BPN), de l\'intelligence artificielle et des infrastructures publiques numériques (IPN), à partir des flux des éditeurs, de Google Actualités, de YouTube et d\'OpenAlex. Il est mis à jour plusieurs fois par jour. Chaque contenu renvoie à l\'original. Sélection de <a href="https://philippe.veltsos.com">Philippe Veltsos</a>.',
       sourcesTitle: 'Sources', sourcesShow: 'Afficher toutes les sources',
       sourcesSummary: (ok, all) => `${ok} sources sur ${all} ont répondu lors de la dernière mise à jour.`,
       sourceFailed: 'injoignable', sourceOff: 'désactivée',
@@ -135,8 +135,20 @@
     btn.lang = ui === 'en' ? 'fr' : 'en';
     $('foot-by').textContent = t.footBy(new Date().getFullYear());
     if (data) {
+      renderLinks();
       $('site-title').textContent = data.site.title[ui];
       if (data.site.tagline[ui]) $('tagline').textContent = data.site.tagline[ui];
+    }
+  }
+
+  // Menu of links to the other sites, from site.links in config/pulse.yml.
+  const OUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+  function renderLinks() {
+    const links = (data.site.links || []).filter((l) => safeUrl(l.url));
+    const html = links.map((l) => `<li><a href="${esc(safeUrl(l.url))}">${esc(l.label[ui])}${OUT}</a></li>`).join('');
+    for (const id of ['links', 'foot-links']) {
+      $(id).innerHTML = html;
+      $(id).hidden = !links.length;
     }
   }
 
