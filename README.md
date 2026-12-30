@@ -41,6 +41,7 @@ config/pulse.yml ──► bin/pulse.js build ──► public/
 ## The page
 
 - English or French, switched with the **FR / EN** button. The choice is remembered. Without a choice, the browser's language is used.
+- A **word cloud** at the top shows the words and phrases most used in the titles of the last 14 days. Each word takes the colour of the topic it appears in most (the same colours as the topic filters), and its size follows how often it appears. Clicking a word searches for it; clicking it again clears the search. The cloud follows the topic, type and language filters. Common words in English and French, and the topic names themselves, are left out: the list is at the top of `site/cloud.js`.
 - Filters by **topic**, **type** (news, posts, videos, research) and **language of the items** (EN, FR or both), plus a **search** box.
 - Every filter is kept in the address, so a filtered view can be shared or bookmarked. For example, `?lang=fr&topic=dpi&kind=paper` shows research on DPI with the page in French.
 - A small menu at the top (and in the footer) links to philippe.veltsos.com, in a new window. Change or add links under `site.links` in `config/pulse.yml`.
@@ -161,7 +162,7 @@ src/tagger.js             keyword matching
 src/build.js              collect → tag → dedupe → merge → write
 src/atom.js               Atom feeds the site publishes
 src/discover.js           finds feeds and YouTube channel ids (discover command)
-site/                     the page: index.html, style.css, app.js (EN/FR texts are in app.js)
+site/                     the page: index.html, style.css, app.js (EN/FR texts are in app.js), cloud.js (word cloud)
 test/                     tests with feed fixtures (npm test)
 .github/workflows/        scheduled build and GitHub Pages deployment
 ```

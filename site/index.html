@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script src="cloud.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -34,8 +35,14 @@
     </nav>
   </div>
   <div class="wrap hero">
-    <h1 id="tagline" data-i18n="taglineFallback">The latest on digital health, open source, digital public goods, AI and digital public infrastructure.</h1>
-    <p class="updated" id="updated" aria-live="polite"></p>
+    <div class="hero-text">
+      <h1 id="tagline" data-i18n="taglineFallback">The latest on digital health, open source, digital public goods, AI and digital public infrastructure.</h1>
+      <p class="updated" id="updated" aria-live="polite"></p>
+    </div>
+    <figure class="cloud-wrap">
+      <div class="cloud" id="cloud" role="group" aria-labelledby="cloud-note"></div>
+      <figcaption class="cloud-note" id="cloud-note" data-i18n="cloudNote">Trending in the last 14 days. Click a word to search for it.</figcaption>
+    </figure>
   </div>
 </header>
 

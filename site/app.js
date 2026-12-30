@@ -38,6 +38,8 @@
       footData: 'Data from the publishers\' own feeds, Google News, YouTube and OpenAlex.',
       tagTitle: (t) => `Show only ${t}`,
       newWindow: '(opens in a new window)',
+      cloudNote: 'Trending in the last 14 days. Click a word to search for it.',
+      cloudWord: (w, n, topic) => `${w}: ${n} items${topic ? ` · ${topic}` : ''}. Click to search.`,
       docTitle: 'Pulse: digital health, open source, DPGs, AI and DPI',
     },
     fr: {
@@ -72,6 +74,8 @@
       footData: 'Données issues des flux des éditeurs, de Google Actualités, de YouTube et d\'OpenAlex.',
       tagTitle: (t) => `Afficher seulement : ${t}`,
       newWindow: '(s\'ouvre dans une nouvelle fenêtre)',
+      cloudNote: 'Tendances des 14 derniers jours. Cliquez sur un mot pour le rechercher.',
+      cloudWord: (w, n, topic) => `${w} : ${n} contenus${topic ? ` · ${topic}` : ''}. Cliquez pour rechercher.`,
       docTitle: 'Pulse : santé numérique, logiciel libre, BPN, IA et IPN',
     },
   };
@@ -261,6 +265,66 @@
     renderControls();
     renderSide();
     renderItems();
+    renderCloud();
+  }
+
+  // --- Word cloud ------------------------------------------------------------
+  // Trending terms of the items matching the topic, type and language
+  // filters (not the search, which the cloud itself sets).
+  let cloudWidth = 0;
+  function renderCloud() {
+    const box = $('cloud');
+    if (!data || !window.PulseCloud) return;
+    cloudWidth = box.clientWidth;
+    const items = data.items.filter((it) =>
+      (state.topic === 'all' || it.topics.includes(state.topic)) &&
+      (state.kind === 'all' || it.kind === state.kind) &&
+      (state.lang === 'all' || it.lang === state.lang));
+    const wide = cloudWidth >= 520;
+    const terms = window.PulseCloud.extractTerms(items, data.topics, {
+      now: Date.parse(data.generated), max: wide ? 45 : 26, colorItems: data.items,
+    });
+    const t = T[ui];
+    const active = fold(state.q);
+    window.PulseCloud.layout(box, terms, {
+      minSize: 19, maxSize: wide ? 48 : 34, gap: wide ? 8 : 6,
+      make: (term, size, i) => {
+        const tp = topicById.get(term.topic);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cloud-word';
+        b.dataset.term = term.text;
+        b.setAttribute('aria-pressed', String(active === fold(term.text)));
+        b.title = t.cloudWord(term.text, term.count, tp ? tp.label[ui] : '');
+        b.setAttribute('aria-label', b.title);
+        b.style.setProperty('--s', `${size}px`);
+        if (tp?.color) b.style.setProperty('--c', tp.color);
+        b.style.setProperty('--in', `${Math.min(i * 35, 1200)}ms`);
+        // Each word drifts a little, at its own pace.
+        const r = (n) => ((Math.sin((i + 1) * n) + 1) / 2);
+        b.style.setProperty('--dur', `${5 + r(1.7) * 4}s`);
+        b.style.setProperty('--dl', `-${r(2.3) * 5}s`);
+        b.style.setProperty('--dx', `${(r(3.1) - 0.5) * 6}px`);
+        b.style.setProperty('--dy', `${(r(4.7) - 0.5) * 6}px`);
+        const span = document.createElement('span');
+        span.textContent = term.text;
+        b.appendChild(span);
+        return b;
+      },
+    });
+    markCloud();
+  }
+
+  // Shows which word, if any, is the current search.
+  function markCloud() {
+    const active = fold(state.q);
+    let any = false;
+    for (const b of $('cloud').querySelectorAll('.cloud-word')) {
+      const on = !!active && fold(b.dataset.term) === active;
+      b.setAttribute('aria-pressed', String(on));
+      any = any || on;
+    }
+    $('cloud').classList.toggle('has-active', any);
   }
 
   // --- Events ----------------------------------------------------------------
@@ -269,7 +333,25 @@
     saveState();
     renderControls();
     renderItems();
+    if (!('q' in change)) renderCloud();
+    else markCloud();
   }
+
+  $('cloud').addEventListener('click', (e) => {
+    const word = e.target.closest('.cloud-word');
+    if (!word) return;
+    const on = word.getAttribute('aria-pressed') === 'true';
+    $('q').value = on ? '' : word.dataset.term;
+    setFilter({ q: on ? '' : word.dataset.term });
+    if (!on) $('bar').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if ($('cloud').clientWidth !== cloudWidth) renderCloud(); }, 200);
+  });
+  if (document.fonts?.ready) document.fonts.ready.then(() => renderCloud());
 
   document.addEventListener('click', (e) => {
     const topic = e.target.closest('[data-topic]');
@@ -293,6 +375,7 @@
       state.shown = PAGE;
       saveState();
       renderItems();
+      markCloud();
     }, 150);
   });
 

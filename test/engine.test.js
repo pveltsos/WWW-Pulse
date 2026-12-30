@@ -344,3 +344,41 @@ test('near-duplicate titles are merged, look-alike items are not', () => {
     item('b', 'Weekly digest: open source in health this week', 'X', 20),
   ]).length, 2);
 });
+
+test('word cloud: trending terms, without filler, coloured by topic', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const vm = await import('node:vm');
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(await readFile(new URL('../site/cloud.js', import.meta.url), 'utf8'), ctx);
+  const { extractTerms } = ctx.PulseCloud;
+  const topics = [{ id: 'ai' }, { id: 'dpg' }, { id: 'foss' }];
+  const now = Date.parse('2026-12-30T12:00:00Z');
+  const it = (title, topics, daysAgo = 1) => ({ title, topics, date: new Date(now - daysAgo * 864e5).toISOString() });
+  const items = [
+    it('Mistral releases open-weight models built with Nvidia', ['ai', 'foss']),
+    it('Mistral open weight models: what you need to know', ['ai', 'foss']),
+    it('Les modèles de Mistral face à la concurrence', ['ai']),
+    it('Hugging Face hosts new Mistral model', ['foss']),
+    it('Hugging Face raises funds', ['foss']),
+    it('Hugging Face and the open-weight race', ['foss']),
+    it('Kenya joins the Digital Public Goods Alliance', ['dpg']),
+    it('DHIS2 adopted by Kenya ministry', ['dpg']),
+    it('Old story about Mistral', ['ai'], 40),
+  ];
+  const terms = extractTerms(items, topics, { now, max: 20 });
+  const texts = terms.map((t) => t.text);
+  const byText = Object.fromEntries(terms.map((t) => [t.text, t]));
+  assert.ok(texts.includes('Mistral'));
+  assert.equal(byText.Mistral.count, 5); // the 40-day-old item still counts: under 60 recent items
+  assert.ok(texts.includes('open-weight'), '"open weight" and "open-weight" are one term');
+  assert.equal(byText['open-weight'].count, 3);
+  assert.ok(texts.includes('models'), 'singular and plural are one term');
+  assert.ok(!texts.includes('model'));
+  assert.ok(texts.includes('Hugging Face'), 'a phrase replaces its words');
+  assert.ok(!texts.includes('Hugging') && !texts.includes('face'));
+  assert.equal(byText.Kenya.topic, 'dpg');
+  for (const filler of ['the', 'new', 'à', 'la', 'digital', 'public', 'goods', 'open', 'with', 'know']) {
+    assert.ok(!texts.map((t) => t.toLowerCase()).includes(filler), `${filler} is left out`);
+  }
+});
