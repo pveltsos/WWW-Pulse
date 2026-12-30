@@ -294,3 +294,53 @@ test('a busy topic cannot push a quiet one off the site', () => {
   assert.deepEqual(kept, ['ai0', 'ai1', 'ai2', 'ai3', 'ai4', 'dpg-old', 'dpg-older']);
   assert.equal(limit(items, 5).length, 5, 'without a per-topic minimum, the cap is strict');
 });
+
+test('near-duplicate titles are merged, look-alike items are not', () => {
+  const sources = new Map([['gn', { type: 'googlenews' }], ['who', { type: 'rss' }]]);
+  const day = (d) => `2026-12-${String(d).padStart(2, '0')}T10:00:00Z`;
+  const item = (id, title, publisher, d = 20, source = 'gn') =>
+    ({ id, title, publisher, source, url: `https://news.google.com/${id}`, topics: ['ai'], date: day(d) });
+  const kept = (items) => dedupe(items, sources).map((i) => i.id).sort();
+
+  // A title cut short: the full title is kept.
+  const cut = dedupe([
+    item('a', 'OpenAI Investor Vinod Khosla Sounds Alarm on AI in Healthcare, Wants FDA Safety Checks Before Wider Adopt', 'Benzinga'),
+    item('b', 'OpenAI Investor Vinod Khosla Sounds Alarm on AI in Healthcare, Wants FDA Safety Checks Before Wider Adoption', 'TradingView'),
+  ], sources);
+  assert.equal(cut.length, 1);
+  assert.match(cut[0].title, /Wider Adoption$/);
+
+  // 80% of the words in common.
+  assert.deepEqual(kept([
+    item('a', 'Kenya joins Digital Public Goods Alliance and 50-in-5 campaign', 'HapaKenya'),
+    item('b', 'Kenya joins global digital public goods alliance and 50-in-5 campaign', 'Kenya News Agency'),
+  ]).length, 1);
+
+  // The same story reworded by another outlet.
+  assert.equal(kept([
+    item('a', 'Meta Muse Glimmer 1.5 open-weight model', 'Startup Fortune'),
+    item('b', 'Meta launches Muse Glimmer 1.5 open-weight 30B model that runs locally on Mac', 'Online Tech Tips'),
+  ]).length, 1);
+
+  // Same short title from the same publisher.
+  assert.equal(kept([item('a', 'Executive Summit 2026', 'Siemens'), item('b', 'Executive Summit 2026', 'Siemens')]).length, 1);
+
+  // Kept apart: templated titles from one publisher.
+  assert.equal(kept([
+    item('a', 'Requirements: Issue Verifiable Digital Health Certificate - Testing (Experimental)', 'WHO', 20, 'who'),
+    item('b', 'Requirements: Receive Verifiable Digital Health Certificate - Testing (Experimental)', 'WHO', 20, 'who'),
+    item('c', 'Requirements: Utilize a Verifiable Digital Health Certificate - Testing (Experimental)', 'WHO', 20, 'who'),
+  ]).length, 3);
+  // Kept apart: a generic short title from two publishers.
+  assert.equal(kept([item('a', 'Digital Health', 'CABI'), item('b', 'Digital Health', 'WHO Africa')]).length, 2);
+  // Kept apart: similar news about different countries.
+  assert.equal(kept([
+    item('a', 'Kenya joins the Digital Public Goods Alliance', 'X'),
+    item('b', 'Kazakhstan joins the Digital Public Goods Alliance', 'Y'),
+  ]).length, 2);
+  // Kept apart: the same title more than a week apart (a new edition).
+  assert.equal(kept([
+    item('a', 'Weekly digest: open source in health this week', 'X', 1),
+    item('b', 'Weekly digest: open source in health this week', 'X', 20),
+  ]).length, 2);
+});

@@ -9,6 +9,7 @@ import { atomFeed } from './atom.js';
 import { hashId, isHttpUrl, titleKey, truncate, urlKey, toIsoDate } from './text.js';
 
 const DAY = 86400e3;
+const DAY_MS = DAY;
 
 // Runs `fn` over `list` with at most `limit` calls at a time.
 async function pool(list, limit, fn) {
@@ -69,9 +70,11 @@ export function toItem(entry, source, compiled, settings, now) {
   return item;
 }
 
-// Keeps one item per story. Items are compared by canonical URL and by
-// title; when two match, the one from a direct source wins over Google News,
-// and the topics of both are kept.
+// Keeps one item per story. Two items are the same story when they share a
+// canonical URL or an identical title, or when their titles are near
+// duplicates (see sameStory). When two match, the one from a direct source
+// wins over Google News (otherwise the earlier one), the longer title is
+// kept when one is cut short, and the topics of both are kept.
 export function dedupe(items, sourcesById) {
   const rank = (it) => (sourcesById.get(it.source)?.type === 'googlenews' ? 1 : 0);
   const sorted = [...items].sort((a, b) => rank(a) - rank(b) || (Date.parse(a.date) || 0) - (Date.parse(b.date) || 0));
@@ -81,18 +84,70 @@ export function dedupe(items, sourcesById) {
   for (const it of sorted) {
     const uk = urlKey(it.url);
     const tk = titleKey(it.title);
-    const twin = byUrl.get(uk) || (tk.length >= 24 ? byTitle.get(tk) : undefined);
+    const shape = storyShape(it);
+    // Identical titles count only within a week: a recurring title (a
+    // weekly digest) is a new item each time.
+    const sameTitle = tk.length >= 24 ? byTitle.get(tk) : undefined;
+    const twin = byUrl.get(uk) ||
+      (sameTitle && Math.abs(sameTitle._shape.time - shape.time) <= 7 * DAY_MS ? sameTitle : undefined) ||
+      kept.find((k) => sameStory(k._shape, shape));
     if (twin) {
       twin.topics = [...new Set([...twin.topics, ...it.topics])];
       if (!twin.image && it.image) twin.image = it.image;
       if (!twin.summary && it.summary) twin.summary = it.summary;
+      if (isCutShort(twin._shape.key, tk)) twin.title = it.title;
       continue;
     }
     byUrl.set(uk, it);
     if (tk.length >= 24) byTitle.set(tk, it);
+    Object.defineProperty(it, '_shape', { value: shape, enumerable: false, configurable: true });
     kept.push(it);
   }
   return kept;
+}
+
+// Common words that say nothing about which story a title is about.
+const STOP = new Set(('a an the and or of to in on for with by at from as is are be its it this that ' +
+  'le la les un une des du de d l et ou au aux en pour par sur avec dans est').split(' '));
+
+function storyShape(it) {
+  const key = titleKey(it.title);
+  const words = new Set(key.split(' ').filter(Boolean));
+  const meaningful = new Set([...words].filter((w) => !STOP.has(w)));
+  return { key, words, meaningful, time: Date.parse(it.date) || 0, publisher: titleKey(it.publisher || it.source || '') };
+}
+
+// `short` looks like `long` cut off, possibly in the middle of a word
+// ("... before wider adopt" / "... before wider adoption").
+function isCutShort(short, long) {
+  if (short.length < 30 || long.length <= short.length) return false;
+  return long.startsWith(short.replace(/ \S*$/, ''));
+}
+
+
+// Near-duplicate titles, published within a week of each other:
+//   - the same title from the same publisher, or
+//   - one title is the other cut short, or
+//   - at least 80% of their words are the same, or
+//   - from different publishers within 3 days, every meaningful word of a
+//     title of 6 or more such words is in the other (the same news story
+//     reworded by several outlets).
+// Templated titles from one publisher that differ by a word ("Issue a
+// certificate" / "Receive a certificate") are kept apart.
+export function sameStory(a, b) {
+  const gap = Math.abs(a.time - b.time);
+  if (gap > 7 * DAY_MS) return false;
+  if (a.key === b.key) return a.publisher === b.publisher || a.key.length >= 24;
+  if (isCutShort(a.key, b.key) || isCutShort(b.key, a.key)) return true;
+  let common = 0;
+  for (const w of a.words) if (b.words.has(w)) common++;
+  const union = a.words.size + b.words.size - common;
+  if (Math.min(a.words.size, b.words.size) >= 4 && common / union >= 0.8) return true;
+  if (a.publisher === b.publisher || gap > 3 * DAY_MS) return false;
+  const [small, big] = a.meaningful.size <= b.meaningful.size ? [a.meaningful, b.meaningful] : [b.meaningful, a.meaningful];
+  if (small.size < 6) return false;
+  for (const w of small) if (!big.has(w)) return false;
+  return true;
 }
 
 // Keeps the newest `max` items, plus, for each topic, its newest `perTopic`
