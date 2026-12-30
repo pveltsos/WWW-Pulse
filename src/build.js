@@ -95,6 +95,22 @@ export function dedupe(items, sourcesById) {
   return kept;
 }
 
+// Keeps the newest `max` items, plus, for each topic, its newest `perTopic`
+// items, so that a busy topic (AI) cannot push a quiet one (DPGs) off the
+// site. `sorted` is newest first.
+export function limit(sorted, max, perTopic = 0) {
+  const seen = new Map();
+  return sorted.filter((it, i) => {
+    let keep = i < max;
+    for (const t of it.topics) {
+      const n = (seen.get(t) || 0) + 1;
+      seen.set(t, n);
+      if (n <= perTopic) keep = true;
+    }
+    return keep;
+  });
+}
+
 // Combines this run's results with the items of the previous run, so the
 // site keeps a history longer than what each feed shows at a time.
 export function assemble(config, results, previous, now = Date.now()) {
@@ -145,10 +161,10 @@ export function assemble(config, results, previous, now = Date.now()) {
   }
 
   const cutoff = now - config.settings.max_age_days * DAY;
-  const items = dedupe([...fresh, ...carried], sourcesById)
+  const sorted = dedupe([...fresh, ...carried], sourcesById)
     .filter((it) => Date.parse(it.date) >= cutoff)
-    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date) || a.title.localeCompare(b.title))
-    .slice(0, config.settings.max_items);
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date) || a.title.localeCompare(b.title));
+  const items = limit(sorted, config.settings.max_items, config.settings.min_items_per_topic);
 
   const counts = Object.fromEntries(config.topics.map((t) => [t.id, 0]));
   for (const it of items) for (const t of it.topics) counts[t] = (counts[t] || 0) + 1;

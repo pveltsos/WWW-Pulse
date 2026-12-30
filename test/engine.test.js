@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { parseFeed } from '../src/feed-parser.js';
 import { parseConfig, loadConfig } from '../src/config.js';
 import { compileTopics, matchTopics, tagItem } from '../src/tagger.js';
-import { collect, assemble, dedupe, writeSite } from '../src/build.js';
+import { collect, assemble, dedupe, writeSite, limit } from '../src/build.js';
 import { findChannelId, googleNewsUrl, openAlexUrl, rebuildAbstract, throttle } from '../src/sources.js';
 import { feedLinks } from '../src/discover.js';
 import { stripHtml, urlKey, truncate, titleKey } from '../src/text.js';
@@ -284,4 +284,13 @@ test('requests to slow hosts are sent one at a time, with a gap', async () => {
   assert.deepEqual(results.map((r) => r.status), ['fulfilled', 'rejected', 'fulfilled', 'fulfilled']);
   assert.ok(log.filter((l) => l.url.includes('slow')).every((l) => l.active <= 2), 'slow host never overlaps itself');
   assert.equal(gaps.length >= 2, true, 'waits between requests, even after a failure');
+});
+
+test('a busy topic cannot push a quiet one off the site', () => {
+  const items = [];
+  for (let i = 0; i < 10; i++) items.push({ id: 'ai' + i, topics: ['ai'] });
+  items.push({ id: 'dpg-old', topics: ['dpg'] }, { id: 'dpg-older', topics: ['dpg'] }, { id: 'dpg-oldest', topics: ['dpg'] });
+  const kept = limit(items, 5, 2).map((i) => i.id);
+  assert.deepEqual(kept, ['ai0', 'ai1', 'ai2', 'ai3', 'ai4', 'dpg-old', 'dpg-older']);
+  assert.equal(limit(items, 5).length, 5, 'without a per-topic minimum, the cap is strict');
 });

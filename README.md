@@ -12,7 +12,7 @@ It shows them on one bilingual page, in English and French.
 
 It replaces the news aggregator of the old Drupal 7 site (veltsos.com/news).
 
-- **No server, no database.** Every 3 hours, a GitHub Actions job reads the sources and publishes a static site on GitHub Pages.
+- **No server, no database.** Every hour (in practice every 1 to 3 hours, as GitHub skips some scheduled runs), a GitHub Actions job reads the sources and publishes a static site on GitHub Pages.
 - **One file to edit.** Topics, keywords and sources all live in [`config/pulse.yml`](config/pulse.yml).
 - **Followable.** The site publishes Atom feeds, one for everything and one per topic.
 
@@ -35,7 +35,7 @@ config/pulse.yml ──► bin/pulse.js build ──► public/
    A source that fails is reported and skipped. Its earlier items stay on the site.
 2. **Tag.** Each item gets its source's topics, plus any topic whose keywords appear in its title or summary. Broad sources can be set to keep only items that match their keywords (`match: keywords`).
 3. **Remove duplicates.** Items are compared by link (tracking parameters removed) and by title. A publisher's own feed wins over the same story found through Google News.
-4. **Merge.** The previous run's data is kept on the `data` branch. Items stay for `max_age_days` (120 by default), even after they drop out of the source's feed.
+4. **Merge.** The previous run's data is kept on the `data` branch. Items stay for `max_age_days` (120 by default), even after they drop out of the source's feed. At most `max_items` (900) are kept, but each topic always keeps its newest `min_items_per_topic` (150), so a busy topic cannot push a quiet one off the site.
 5. **Publish.** `site/` is copied to `public/`, together with `data/feed.json` and the Atom feeds. The front end is plain HTML, CSS and JavaScript, with no framework and no build step.
 
 ## The page
@@ -126,7 +126,7 @@ npm run serve       # http://localhost:8080
 ## Publishing (one-time setup)
 
 1. In the repository, open **Settings → Pages**. Under **Build and deployment → Source**, choose **GitHub Actions**.
-2. Open **Actions → Update and publish Pulse** and click **Run workflow**. It then runs every 3 hours and on every push to `main`.
+2. Open **Actions → Update and publish Pulse** and click **Run workflow**. It then runs every hour and on every push to `main`.
 3. Custom domain (optional), for example `pulse.veltsos.com`:
    - Add a DNS `CNAME` record pointing `pulse` to `pveltsos.github.io`.
    - Enter the domain under **Settings → Pages → Custom domain**, then tick **Enforce HTTPS**.

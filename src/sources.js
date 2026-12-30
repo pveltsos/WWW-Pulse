@@ -132,9 +132,9 @@ async function readOpenAlex(source, ctx) {
   return (data.results || []).map(openAlexEntry);
 }
 
-// Some hosts refuse bursts of requests (Google News answers 503). Requests
+// Some hosts refuse bursts of requests (Google News and YouTube answer 503). Requests
 // to these hosts are sent one at a time, with a pause between them.
-export const SLOW_HOSTS = { 'news.google.com': 2500 };
+export const SLOW_HOSTS = { 'news.google.com': 2500, 'www.youtube.com': 1500 };
 
 export function throttle(fetcher, gaps = SLOW_HOSTS, sleep = (ms) => new Promise((r) => setTimeout(r, ms))) {
   const queues = new Map();
@@ -153,7 +153,8 @@ export function throttle(fetcher, gaps = SLOW_HOSTS, sleep = (ms) => new Promise
 
 export function defaultContext(settings, now = Date.now()) {
   const opts = { timeoutSeconds: settings.timeout_seconds };
-  const text = throttle((url, o) => fetchText(url, { ...opts, ...(url.includes('news.google.com') ? { retries: 2, retryDelay: 8000 } : {}), ...o }));
+  const patient = (url) => /^https:\/\/(news\.google\.com|www\.youtube\.com)\//.test(url);
+  const text = throttle((url, o) => fetchText(url, { ...opts, ...(patient(url) ? { retries: 2, retryDelay: 8000 } : {}), ...o }));
   return {
     settings,
     now,

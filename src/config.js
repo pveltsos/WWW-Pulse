@@ -10,6 +10,7 @@ export const LANGS = ['en', 'fr'];
 const DEFAULT_SETTINGS = {
   max_age_days: 120,
   max_items: 900,
+  min_items_per_topic: 150,
   per_source_limit: 40,
   summary_length: 280,
   timeout_seconds: 20,

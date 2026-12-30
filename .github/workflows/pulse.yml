@@ -2,7 +2,9 @@ name: Update and publish Pulse
 
 on:
   schedule:
-    - cron: "17 */3 * * *"   # every 3 hours
+    # Hourly: GitHub skips many scheduled runs when busy, so in practice
+    # the site updates every 1 to 3 hours.
+    - cron: "17 * * * *"
   push:
     branches: [main]
   pull_request:

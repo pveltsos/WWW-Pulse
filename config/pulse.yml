@@ -30,6 +30,7 @@ site:
 settings:
   max_age_days: 120        # drop items older than this
   max_items: 900           # keep at most this many items, newest first
+  min_items_per_topic: 150 # but always keep each topic's newest 150 items (within max_age_days)
   per_source_limit: 40     # read at most this many items from each source per run
   summary_length: 280      # characters kept from each item's description
   timeout_seconds: 20
